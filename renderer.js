@@ -1621,7 +1621,9 @@ async function exportOverviewList() {
         const activeStudents = getActiveStudents();
         const currentGrade = activeStudents.length > 0 ? activeStudents[0].jahrgangsstufe : 2;
         const previousGrade = currentGrade - 1;
-        
+        // Wurde das Halbjahr dieser Jahrgangsstufe schon abgeschlossen? Sonst stehen die aktuellen Noten unter 1.HJ.
+        const halbjahrAbgeschlossen = archive.some(a => a.periode === 'halbjahr' && a.jahrgangsstufe === currentGrade && a.student_id);
+
         const heute = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
         
         // Baue HTML-Tabelle
@@ -1822,15 +1824,18 @@ async function exportOverviewList() {
                 const manualGrade = classData.manualGrades[manualKey];
                 
                 let currHJ2Note = '-';
+                let aktuelleNotenVorhanden = false;
                 if (manualGrade !== undefined && manualGrade !== null) {
                     currHJ2Note = String(roundGradeForCertificate(manualGrade));
+                    aktuelleNotenVorhanden = true;
                 } else if (subjectGrades.schriftlich.length > 0 || subjectGrades.muendlich.length > 0) {
                     const calc = calculateSubjectGrade(subjectGrades, subject);
                     currHJ2Note = calc !== '-' ? String(roundGradeForCertificate(parseFloat(calc))) : '-';
+                    aktuelleNotenVorhanden = true;
                 } else {
-                    const currHJ2 = archive.find(a => 
-                        a.student_id === student.id && 
-                        a.subject_id === subject.id && 
+                    const currHJ2 = archive.find(a =>
+                        a.student_id === student.id &&
+                        a.subject_id === subject.id &&
                         a.periode === 'jahr' &&
                         a.jahrgangsstufe === currentGrade
                     );
@@ -1846,7 +1851,13 @@ async function exportOverviewList() {
                         }
                     }
                 }
-                
+
+                // Halbjahr dieser Jahrgangsstufe noch nicht abgeschlossen → die aktuellen Noten sind Noten des 1. Halbjahres
+                if (!halbjahrAbgeschlossen && aktuelleNotenVorhanden && currHJ1Note === '-') {
+                    currHJ1Note = currHJ2Note;
+                    currHJ2Note = '-';
+                }
+
                 html += `<td class="curr-year">${currHJ1Note}</td><td class="curr-year">${currHJ2Note}</td>`;
             }
             

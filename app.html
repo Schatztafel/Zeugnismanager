@@ -27,8 +27,9 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
-            align-items: center;
+            align-items: flex-start; /* nicht „center": sonst ist bei langen Formularen der obere Teil abgeschnitten */
             justify-content: center;
+            padding: 24px 0;
             -webkit-app-region: drag;
         }
 #zm-login .login-container {
@@ -38,6 +39,7 @@
             padding: 3rem;
             width: 90%;
             max-width: 450px;
+            margin: auto; /* zentriert, solange genug Platz ist; sonst beginnt das Formular oben und lässt sich ganz scrollen */
             -webkit-app-region: no-drag;
             animation: slideUp 0.5s ease;
         }
