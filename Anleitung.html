@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; script-src 'none'; object-src 'none'">
+<title>Zeugnis-Manager – Anleitung</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@import url('fonts/inter.css');
+:root { --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --accent:#4f46e5; --soft:#eef2ff; --warn:#fef3c7; --warn-ink:#92400e; --ok:#dcfce7; --ok-ink:#166534; }
+* { box-sizing: border-box; }
+body { margin:0; background:#f8fafc; color:var(--ink); font:16px/1.6 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+header { display:flex; gap:16px; align-items:center; margin-bottom: 8px; }
+header img { width:56px; height:56px; border-radius:14px; }
+h1 { font-size: 1.9rem; margin: 0; }
+.lead { color: var(--muted); margin: 4px 0 24px; }
+h2 { font-size: 1.3rem; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.05rem; margin: 24px 0 6px; }
+ol, ul { padding-left: 1.4rem; }
+li { margin: 4px 0; }
+.box { border-radius: 10px; padding: 12px 16px; margin: 12px 0; }
+.tip { background: var(--soft); }
+.warn { background: var(--warn); color: var(--warn-ink); }
+.ok { background: var(--ok); color: var(--ok-ink); }
+code, kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; background:#f1f5f9; padding: 1px 5px; border-radius: 4px; }
+.toc { background:#fff; border:1px solid var(--line); border-radius:10px; padding: 12px 20px; }
+.toc a { color: var(--accent); text-decoration: none; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: 8px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+a { color: var(--accent); }
+.back { display:inline-block; margin-bottom: 16px; }
+.sources li { font-size: .92rem; }
+@media print { body { background:#fff; } .back, .toc { display:none; } h2 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="app.html">← zurück zum Zeugnis-Manager</a>
+<header>
+  <img src="icons/icon-192.png" alt="">
+  <div>
+    <h1>Zeugnis-Manager – Anleitung</h1>
+    <div class="lead">Noten, Zeugnisse und Verbalzeugnisse · läuft im Browser auf Mac, Windows-PC und iPad · die Daten bleiben auf dem jeweiligen Gerät</div>
+  </div>
+</header>
+
+<div class="toc">
+  <strong>Inhalt</strong>
+  <ol>
+    <li><a href="#start">Starten – ohne Terminal</a></li>
+    <li><a href="#kollegen">Kolleginnen und Kollegen</a></li>
+    <li><a href="#sicherung">Datensicherung</a></li>
+    <li><a href="#adresse">Die Webadresse einrichten (einmalig)</a></li>
+    <li><a href="#datenschutz">Datenschutz in Hessen – Checkliste</a></li>
+    <li><a href="#alt">Daten aus der bisherigen Version übernehmen</a></li>
+    <li><a href="#tipps">Tipps für den Alltag</a></li>
+    <li><a href="#quellen">Quellen</a></li>
+  </ol>
+</div>
+
+<h2 id="start">1. Starten – ohne Terminal</h2>
+
+<h3>A) Sofort ausprobieren (Mac oder Windows)</h3>
+<ol>
+  <li>Die ZIP-Datei doppelklicken. Es entsteht der Ordner <strong>Zeugnis-Manager</strong>. Legen Sie ihn z. B. in „Dokumente" und lassen Sie ihn danach dort liegen.</li>
+  <li>Im Ordner die Datei <strong>app.html</strong> doppelklicken. Das Programm öffnet sich im Browser.</li>
+  <li>Beim ersten Start legen Sie Ihr eigenes Administrator-Konto an (Name, Benutzername, Passwort mit mindestens 8 Zeichen) und tragen die <strong>Schuldaten</strong> ein: Name der Schule, Ort und optional eine Zusatzzeile (z. B. „Grundschule des Kreises …"). Sie stehen im Kopf der Zeugnisse und werden nur auf dem Gerät gespeichert – das öffentliche Programm enthält keinen Schulnamen. Ändern lassen sie sich im Reiter „Zeugnisse".</li>
+</ol>
+<div class="box warn">Diese Startart ist für den Einstieg gedacht. Getestet ist sie mit Chrome und Edge. Ob Safari die Daten beim Start aus einer Datei dauerhaft behält, konnte ich nicht prüfen. Falls nach dem Neustart Anmeldung oder Daten fehlen: <em>app.html</em> mit Rechtsklick → „Öffnen mit" → Google Chrome öffnen, oder gleich Variante B nutzen. Für das iPad funktioniert nur Variante B.</div>
+
+<h3>B) Dauerhaft auf Mac, iPad und Windows (empfohlen)</h3>
+<p>Dafür liegt der Programmordner einmalig unter einer Webadresse (siehe <a href="#adresse">Abschnitt 4</a>). Danach installiert jede Lehrkraft den Zeugnis-Manager wie eine App:</p>
+<table>
+  <tr><th>Gerät</th><th>So wird es zur App</th></tr>
+  <tr><td><strong>Mac</strong> (Safari, ab macOS Sonoma)</td><td>Adresse öffnen → Menü <strong>Ablage → Zum Dock hinzufügen</strong> (oder Teilen-Taste → „Zum Dock hinzufügen"). Das Symbol „Zeugnis-Manager" liegt danach im Dock.</td></tr>
+  <tr><td><strong>iPad</strong> (Safari)</td><td>Adresse öffnen → <strong>Teilen → Zum Home-Bildschirm</strong>. Ab iPadOS 26 ist „Als Web-App öffnen" dabei automatisch eingeschaltet.</td></tr>
+  <tr><td><strong>Windows</strong> (Edge)</td><td>Adresse öffnen → <strong>… (Einstellungen und mehr) → Apps → Diese Website als App installieren</strong>.</td></tr>
+</table>
+<div class="box tip"><strong>Wichtig:</strong> Öffnen Sie das Programm danach immer über dieses App-Symbol – und immer nur in <em>einem</em> Fenster (ein zweites Fenster wird gesperrt, damit sich nichts gegenseitig überschreibt). Die App hat ihren eigenen Speicher: Was Sie in einem normalen Safari-Fenster eintippen, sehen Sie in der Dock-App nicht – und umgekehrt. Die installierte App funktioniert auch ohne Internet.</div>
+
+<h2 id="kollegen">2. Kolleginnen und Kollegen</h2>
+<ul>
+  <li><strong>Eigenes Gerät (Normalfall):</strong> Jede Lehrkraft öffnet dieselbe Adresse auf ihrem Gerät und richtet dort ihr eigenes Konto ein. Die Daten liegen nur auf diesem Gerät; niemand sieht die Daten der anderen.</li>
+  <li><strong>Gemeinsam genutztes Gerät</strong> (z. B. PC im Lehrerzimmer): Der Administrator legt Kolleginnen und Kollegen unter <em>Benutzerverwaltung</em> an. Mit dem Häkchen „Passwort bei erster Anmeldung ändern" vergibt jede Person danach ihr eigenes Passwort. Passwörter kann der Administrator neu vergeben.</li>
+  <li><strong>Klasse übergeben</strong> (Klassenlehrerwechsel oder zweites eigenes Gerät): <em>Datensicherung → Klasse sichern oder übergeben</em>. Es entsteht eine verschlüsselte Datei (<code>.zeugnis</code>). Übergeben Sie sie auf dem Weg, den Ihre Schule erlaubt (z. B. USB-Stick, AirDrop), und nennen Sie das Passwort getrennt davon. Die Empfängerin wählt <em>Datensicherung → Klasse übernehmen</em>. Schüler, Noten, Archiv, Bemerkungen und Verbalbeurteilungen kommen vollständig mit.</li>
+  <li>Noch nicht möglich: Noten zweier Lehrkräfte <em>in derselben Klasse</em> automatisch zusammenführen (z. B. Fachlehrkraft Englisch). Das wäre ein nächster Ausbauschritt.</li>
+</ul>
+
+<h2 id="sicherung">3. Datensicherung – bitte regelmäßig</h2>
+<ul>
+  <li>Die Daten liegen im Browser-Speicher des Geräts. Bei einem Gerätewechsel, einem Defekt oder wenn Browserdaten gelöscht werden, sind sie ohne Sicherung weg.</li>
+  <li><em>Datensicherung → Komplette Sicherung erstellen</em> (Administrator). Die Datei landet im Ordner „Downloads". Nach 14 Tagen ohne Sicherung erinnert ein gelber Hinweis.</li>
+  <li>Die Datei ist verschlüsselt (AES-256). Ohne Passwort kann sie niemand öffnen – auch Sie nicht. Notieren Sie das Passwort sicher.</li>
+  <li>Aufbewahren auf einem USB-Stick oder an einem von der Schule freigegebenen Ort, nicht in einem privaten Cloud-Speicher ohne Freigabe.</li>
+  <li>Wiederherstellen: <em>Datensicherung → Sicherung einspielen</em> (ersetzt alle Daten auf dem Gerät) oder beim ersten Start „Ich habe schon Daten".</li>
+</ul>
+
+<h2 id="adresse">4. Die Webadresse einrichten (einmalig)</h2>
+<p>Auf den Server kommen <strong>nur die Programmdateien</strong> aus diesem Ordner. Schülerdaten werden nie dorthin übertragen. Das Programm baut keine Verbindungen zu anderen Servern auf – Schrift und PDF-Baustein liegen im Ordner selbst.</p>
+<ol>
+  <li><strong>Webspace der Schule oder des Schulträgers (empfohlen):</strong> Den gesamten Ordner in ein Unterverzeichnis hochladen, z. B. <code>https://ihre-schule.de/zeugnis/</code>. Die Adresse muss mit <code>https://</code> beginnen. Das kann die Person übernehmen, die die Schulhomepage pflegt.</li>
+  <li><strong>GitHub Pages (kostenlos, nur im Browser):</strong> Ordnerinhalt in ein Repository hochladen und unter <em>Settings → Pages</em> veröffentlichen. Bei einem kostenlosen Konto muss das Repository öffentlich sein; der Programmcode ist dann für alle sichtbar (er enthält keine Schülerdaten). GitHub ist ein US-Anbieter – bitte vorher mit der/dem Datenschutzbeauftragten klären.</li>
+</ol>
+<div class="box tip">Neue Programmversionen: einfach die Dateien auf dem Server ersetzen. Die installierten Apps übernehmen sie beim nächsten Öffnen; die Daten auf den Geräten bleiben erhalten.</div>
+
+<h2 id="datenschutz">5. Datenschutz in Hessen – Checkliste</h2>
+<p>Keine Rechtsberatung – bitte mit der/dem schulischen Datenschutzbeauftragten abstimmen.</p>
+<ul>
+  <li><strong>Private Geräte:</strong> Der Einsatz bedarf nach § 20 SchDSV der vorherigen <em>schriftlichen Genehmigung der Schulleitung</em>. Der Antrag beschreibt den Zweck und sichert geeignete technisch-organisatorische Maßnahmen zu (Art. 25 und 32 DSGVO).</li>
+  <li><strong>Zweck:</strong> Schülerdaten nur im Zusammenhang mit eigenem Unterricht oder Klassenführung verarbeiten. Nach Abschluss gehören die Unterlagen zur Schülerakte; Löschung nach § 17 Abs. 3 SchDSV sicherstellen (im Programm: Klasse löschen bzw. <em>Datensicherung → Alle Daten löschen</em>).</li>
+  <li><strong>Wichtig zu wissen:</strong> Die Anmeldung im Programm regelt, wer was in der App sieht. Die gespeicherten Daten selbst schützt die Geräteverschlüsselung. Deshalb nur auf Geräten bzw. Benutzerkonten mit Sperre und Verschlüsselung verwenden.</li>
+  <li><strong>Gerät:</strong> Bildschirmsperre mit Code/Passwort, Geräteverschlüsselung (iPad mit Code automatisch, Mac: FileVault, Windows: BitLocker bzw. Geräteverschlüsselung), aktuelle Updates, eigenes Benutzerkonto statt Familien-Konto.</li>
+  <li><strong>Sicherungen:</strong> nur verschlüsselt (macht das Programm) und an freigegebenen Orten.</li>
+  <li><strong>Verarbeitungsverzeichnis:</strong> Die Schule nimmt das Programm als Verfahren auf.</li>
+</ul>
+<div class="box ok"><strong>Was das Programm selbst beiträgt:</strong> Speicherung nur auf dem Gerät · keine Server, keine Cloud (die frühere OneDrive-Option ist entfallen) · keine Google-Schriften und keine Bibliotheken aus dem Internet · Passwörter nur als Prüfsumme (bcrypt) gespeichert · Sicherungen und Übergaben verschlüsselt · eine Schutzregel im Programm blockiert Verbindungen nach außen · vollständiges Löschen von Klassen, Schülern und aller Daten.</div>
+
+<h2 id="alt">6. Daten aus der bisherigen Version übernehmen</h2>
+<ol>
+  <li>Im Finder: Menü <strong>Gehe zu → Gehe zum Ordner …</strong> (<kbd>⇧⌘G</kbd>) und eingeben: <code>~/Library/Application Support/zeugnis-manager/database/</code>. Dort liegt <strong>database.json</strong>. Falls Sie damals „OneDrive" gewählt hatten, liegt die Datei im OneDrive-Ordner unter <code>Zeugnis-Manager</code>.</li>
+  <li>Im neuen Programm beim ersten Start <em>„Ich habe schon Daten …"</em> wählen, <em>database.json</em> auswählen, Passwortfeld leer lassen.</li>
+  <li>Danach mit Ihrem <strong>bisherigen</strong> Benutzernamen und Passwort anmelden.</li>
+  <li>Eigene Textbausteine: <code>~/Library/Application Support/zeugnis-manager/config.json</code> unter <em>Datensicherung → Sicherung einspielen</em> laden.</li>
+</ol>
+
+<h2 id="tipps">7. Tipps für den Alltag</h2>
+<ul>
+  <li><strong>Noten eingeben:</strong> 1–6, auch mit + oder − (z. B. <code>2+</code>, <code>3-</code>) oder als Dezimalzahl (<code>2,5</code>). Ungültige Eingaben wie <code>2-3</code> werden rot markiert und nicht gespeichert. <kbd>Enter</kbd> springt ins nächste Feld bzw. legt ein neues an.</li>
+  <li><strong>Zeugnisnote anpassen (pädagogische Freiheit):</strong> Übersicht → auf die Note bzw. das Fach tippen. Angepasste Noten sind markiert und werden so ins Zeugnis gedruckt.</li>
+  <li><strong>Notenübersicht drucken:</strong> Es öffnet sich eine Druckansicht. „Drucken / als PDF sichern" wählen; im Druckfenster „Als PDF sichern" (Mac/iPad) bzw. „Microsoft Print to PDF" (Windows).</li>
+  <li><strong>Zeugnis-PDFs</strong> landen im Ordner „Downloads" (iPad: App „Dateien" → Downloads).</li>
+  <li><strong>Passwort vergessen:</strong> Der Administrator vergibt unter <em>Benutzerverwaltung</em> ein neues. Hat der einzige Administrator sein Passwort vergessen, hilft nur: die Website-Daten des Zeugnis-Managers im Browser löschen und danach beim ersten Start die letzte Sicherung einspielen.</li>
+  <li><strong>Klasse versetzen:</strong> Schüler, die nicht versetzt werden, vorher archivieren. Das Programm warnt, wenn noch jemand als „nicht versetzt" markiert ist.</li>
+</ul>
+
+<h2 id="quellen">8. Quellen</h2>
+<ul class="sources">
+  <li>Hessisches Kultusministerium: <a href="https://kultus.hessen.de/digitalisierung/datenschutz-an-schulen/datenschutz-im-taeglichen-schulbetrieb/verarbeitung-schulischer-daten-auf-privaten-datenverarbeitungseinrichtungen">Verarbeitung schulischer Daten auf privaten Datenverarbeitungseinrichtungen</a></li>
+  <li>Apple: <a href="https://support.apple.com/en-au/104996">Use Safari web apps on Mac</a></li>
+  <li>heise: <a href="https://heise.de/-10749652">iOS 26 und iPadOS 26: geändertes Web-App-Verhalten auf dem Home-Bildschirm</a></li>
+  <li>Microsoft: <a href="https://support.microsoft.com/en-us/edge/install-manage-or-uninstall-apps-in-microsoft-edge">Install, manage, or uninstall apps in Microsoft Edge</a></li>
+  <li>WebKit: <a href="https://webkit.org/?p=10218">Full Third-Party Cookie Blocking and More</a> (Speicher installierter Web-Apps) und <a href="https://webkit.org/?p=14403">Updates to Storage Policy</a></li>
+  <li>GitHub: <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">Creating a GitHub Pages site</a></li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeugnis-Manager</title>
+    <meta name="application-name" content="Zeugnis-Manager">
+    <meta name="apple-mobile-web-app-title" content="Zeugnis-Manager">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <!-- jsPDF 2.5.1 lokal (gleiche Version wie bisher, ohne Abruf aus dem Internet) -->
+    <script src="vendor/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+#zm-login, #zm-login * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+#zm-login { position: fixed; inset: 0; z-index: 100000; overflow-y: auto; 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-app-region: drag;
+        }
+#zm-login .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 3rem;
+            width: 90%;
+            max-width: 450px;
+            -webkit-app-region: no-drag;
+            animation: slideUp 0.5s ease;
+        }
+
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+#zm-login .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+#zm-login .logo-icon {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+#zm-login .logo-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+#zm-login .logo-subtitle {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+#zm-login .form-group {
+            margin-bottom: 1.5rem;
+        }
+#zm-login label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1e293b;
+            font-size: 0.9rem;
+        }
+#zm-login input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+#zm-login input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+#zm-login .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+#zm-login .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+#zm-login .btn:active {
+            transform: translateY(0);
+        }
+#zm-login .error-message {
+            background: #fee;
+            border: 2px solid #f87171;
+            color: #dc2626;
+            padding: 0.875rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+#zm-login .error-message.show {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+#zm-login .info-box {
+            background: #f0f9ff;
+            border: 2px solid #0ea5e9;
+            color: #0369a1;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+#zm-login .info-box strong {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+#zm-login .loading {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+#zm-login .db-info {
+            margin-top: 1.5rem;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+        }
+#zm-login .hidden { display: none !important; }
+#zm-login .link-btn { background: none; border: none; color: #4f46e5; cursor: pointer; font-size: 0.9rem; margin-top: 1rem; padding: 0.25rem; text-decoration: underline; width: 100%; }
+#zm-login .hint { font-size: 0.85rem; color: #64748b; margin-top: 0.35rem; }
+#zm-login .success-message { background: #dcfce7; color: #166534; border-radius: 8px; padding: 0.75rem; margin-bottom: 1rem; font-size: 0.9rem; }
+#zm-login .warn-box { background: #fef3c7; color: #92400e; border-radius: 8px; padding: 0.75rem; margin-top: 1rem; font-size: 0.85rem; }
+#zm-login input[type=file] { padding: 0.5rem; }
+    </style>
+</head>
+<body>
+    <!-- Anmeldung / Ersteinrichtung (wird nur ohne Anmeldung angezeigt) -->
+    <div id="zm-login" style="display: none;">
+    <div class="login-container">
+        <div class="logo">
+            <div class="logo-icon">📚</div>
+            <h1 class="logo-title">Zeugnis-Manager</h1>
+            <p class="logo-subtitle">Ihre Daten bleiben auf diesem Gerät</p>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+        <div id="success-message" class="success-message hidden"></div>
+
+        <!-- Anmelden -->
+        <form id="login-form" class="hidden">
+            <div class="form-group">
+                <label for="username">Benutzername</label>
+                <input type="text" id="username" name="username" required autocomplete="username" autocapitalize="none" autocorrect="off">
+            </div>
+            <div class="form-group">
+                <label for="password">Passwort</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn">Anmelden</button>
+        </form>
+
+        <!-- Ersteinrichtung -->
+        <form id="setup-form" class="hidden">
+            <div class="info-box" style="margin-top:0; margin-bottom:1.25rem;">
+                <strong>Willkommen! Ersteinrichtung auf diesem Gerät</strong>
+                Legen Sie Ihr Administrator-Konto an. Mit diesem Konto können Sie später Kolleginnen und Kollegen anlegen.
+            </div>
+            <div class="form-group">
+                <label for="setup-name">Ihr Name (erscheint in der App)</label>
+                <input type="text" id="setup-name" required autocomplete="name" placeholder="z. B. Frau Müller">
+            </div>
+            <div class="form-group">
+                <label for="setup-username">Benutzername</label>
+                <input type="text" id="setup-username" required autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="z. B. mueller">
+            </div>
+            <div class="form-group">
+                <label for="setup-school">Name der Schule</label>
+                <input type="text" id="setup-school" required placeholder="z. B. Musterschule">
+            </div>
+            <div class="form-group">
+                <label for="setup-ort">Ort der Schule</label>
+                <input type="text" id="setup-ort" required placeholder="z. B. Musterstadt">
+            </div>
+            <div class="form-group">
+                <label for="setup-zusatz">Zusatzzeile im Zeugniskopf (optional)</label>
+                <input type="text" id="setup-zusatz" placeholder="z. B. Grundschule des Kreises …">
+                <div class="hint">Schulname, Ort und Zusatzzeile stehen im Kopf der Zeugnisse. Sie bleiben nur auf diesem Gerät.</div>
+            </div>
+            <div class="form-group">
+                <label for="setup-password">Passwort (mindestens 8 Zeichen)</label>
+                <input type="password" id="setup-password" required autocomplete="new-password" minlength="8">
+            </div>
+            <div class="form-group">
+                <label for="setup-password2">Passwort wiederholen</label>
+                <input type="password" id="setup-password2" required autocomplete="new-password" minlength="8">
+            </div>
+            <button type="submit" class="btn">Konto anlegen und starten</button>
+            <button type="button" class="link-btn" id="show-restore-from-setup">Ich habe schon Daten (Sicherung oder bisherige Version) …</button>
+        </form>
+
+        <!-- Sicherung einspielen -->
+        <form id="restore-form" class="hidden">
+            <div class="info-box" style="margin-top:0; margin-bottom:1.25rem;">
+                <strong>Daten übernehmen</strong>
+                Wählen Sie eine Sicherungsdatei (<em>.zeugnis</em>) oder die Datei <em>database.json</em> aus der bisherigen Desktop-Version.
+            </div>
+            <div class="form-group">
+                <label for="restore-file">Datei</label>
+                <input type="file" id="restore-file" required>
+            </div>
+            <div class="form-group">
+                <label for="restore-password">Passwort der Sicherung</label>
+                <input type="password" id="restore-password" autocomplete="off">
+                <div class="hint">Bei <em>database.json</em> aus der bisherigen Version leer lassen.</div>
+            </div>
+            <div class="warn-box" id="restore-warning">Achtung: Alle Daten, die auf diesem Gerät bereits gespeichert sind, werden dabei ersetzt.</div>
+            <button type="submit" class="btn" style="margin-top:1rem;">Daten übernehmen</button>
+            <button type="button" class="link-btn" id="restore-back">Zurück</button>
+        </form>
+
+        <div class="db-info" id="db-info">Lade …</div>
+        <div class="db-info" style="margin-top:0.5rem;"><a href="Anleitung.html">❓ Anleitung öffnen</a></div>
+    </div>
+
+    </div>
+    <div class="app-header">
+        <div class="header-left">
+            <div class="app-title">📚 Zeugnis-Manager</div>
+            <div class="app-subtitle">Daten bleiben auf diesem Gerät · Auto-Save</div>
+        </div>
+        <div class="header-right">
+            <div class="user-info">
+                <div class="user-name" id="user-name">Laden...</div>
+                <div class="user-role" id="user-role"></div>
+            </div>
+            <button class="btn-header" id="btn-admin" onclick="showAdminPanel()" style="display: none;">
+                👥 Benutzerverwaltung
+            </button>
+            <button class="btn-header" id="btn-backup" onclick="openBackupModal()" title="Sichern, übergeben, wiederherstellen">
+                💾 Datensicherung<span id="backup-dot" class="backup-dot" style="display:none;"></span>
+            </button>
+            <a class="btn-header" href="Anleitung.html" style="text-decoration:none;" title="Anleitung öffnen">❓ Hilfe</a>
+            <button class="btn-logout" onclick="logout()">Abmelden</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Klassen-Übersicht -->
+        <div id="view-classes">
+            <div class="page-header">
+                <h1 class="page-title">Meine Klassen</h1>
+                <p class="page-subtitle">Verwalten Sie Ihre Klassen und Noten</p>
+            </div>
+            
+            <div class="card">
+                <button class="btn btn-primary" onclick="showNewClassModal()">➕ Neue Klasse anlegen</button>
+            </div>
+            
+            <div id="classes-container"></div>
+        </div>
+
+        <!-- Klassen-Detail -->
+        <div id="view-class-detail" style="display: none;">
+            <button class="btn btn-small back-button" onclick="showClassesView()">← Zurück</button>
+            
+            <div class="page-header">
+                <h1 class="page-title" id="class-detail-title">Klasse</h1>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="switchClassTab('students')">👥 Schüler</button>
+                <button class="tab" onclick="switchClassTab('subjects')">📖 Fächer</button>
+                <button class="tab" onclick="switchClassTab('grades')">✏️ Noten</button>
+                <button class="tab" onclick="switchClassTab('zusatzdaten')">📝 Zusatzdaten</button>
+                <button class="tab" onclick="switchClassTab('overview')">📊 Übersicht</button>
+                <button class="tab" onclick="switchClassTab('export')">📄 Zeugnisse</button>
+                <button class="tab" id="tab-verbal-button" onclick="switchClassTab('verbal')" style="display: none;">📝 Verbalzeugnis</button>
+            </div>
+            
+            <!-- Tab: Schüler -->
+            <div id="tab-students" class="tab-content">
+                <div class="card">
+                    <div class="card-header">Schüler verwalten</div>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="showAddStudentModal()">➕ Schüler hinzufügen</button>
+                        <button class="btn" style="background: var(--warning); color: white;" onclick="archiveHalbjahr()" title="Halbjahr abschließen und Noten archivieren">
+                            📄 Halbjahr abschließen
+                        </button>
+                        <button class="btn btn-accent" onclick="promoteWholeClass()" title="Schuljahr abschließen und in nächste Jahrgangsstufe versetzen">
+                            🎓 Klasse versetzen
+                        </button>
+                        <button class="btn btn-secondary" onclick="showTab('tab-archived')" title="Archivierte Schüler anzeigen">
+                            📦 Archivierte Schüler
+                        </button>
+                    </div>
+                    <p style="color: var(--text-light); margin-top: 1rem; font-size: 0.9rem;">
+                        💡 <strong>Halbjahr:</strong> Speichert Noten im Archiv, behält sie für weiteren Eintrag<br>
+                        💡 <strong>Versetzen:</strong> Speichert Noten im Archiv, löscht sie & erhöht Jahrgangsstufe<br>
+                        💡 <strong>Archivieren:</strong> Schüler aus Listen entfernen, aber Noten behalten
+                    </p>
+                </div>
+                <div id="students-list"></div>
+            </div>
+            
+            <!-- Tab: Archivierte Schüler -->
+            <div id="tab-archived" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">📦 Archivierte Schüler</div>
+                    <p style="color: var(--text-light); margin-bottom: 1rem;">
+                        Archivierte Schüler sind nicht mehr in Listen sichtbar, aber ihre Noten bleiben erhalten.
+                    </p>
+                    <button class="btn btn-secondary" onclick="showTab('tab-students')">← Zurück zu aktiven Schülern</button>
+                </div>
+                <div id="archived-students-list"></div>
+            </div>
+            
+            <!-- Tab: Fächer -->
+            <div id="tab-subjects" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Fächer konfigurieren</div>
+                    <button class="btn btn-primary" onclick="showAddSubjectModal()">➕ Fach hinzufügen</button>
+                </div>
+                <div id="subjects-list"></div>
+            </div>
+            
+            <!-- Tab: Noten -->
+            <div id="tab-grades" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Schüler auswählen</div>
+                    <div id="student-select-list"></div>
+                </div>
+                <div id="grades-input-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header" id="grades-student-name"></div>
+                        <div class="info-banner">
+                            💡 <strong>Auto-Save aktiviert:</strong> Noten werden automatisch beim Tippen gespeichert!<br>
+                            <small>Sie können Noten mit + und - eingeben (z.B. 2+, 3-, 1+)</small>
+                        </div>
+                        <div id="grades-inputs"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Zusatzdaten (NEU!) -->
+            <div id="tab-zusatzdaten" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Zusatzdaten für Zeugnisse</div>
+                    <label>Schüler auswählen:</label>
+                    <select id="zusatz-student-select" class="select-large" onchange="loadZusatzdaten()">
+                        <option value="">-- Schüler wählen --</option>
+                    </select>
+                </div>
+                
+                <div id="zusatzdaten-container" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">📝 Bemerkungen</div>
+                        <p style="color: var(--text-light); margin-bottom: 1rem;">
+                            Hier können Sie Bemerkungen zu AGs, besonderen Leistungen oder Verhalten eintragen.
+                        </p>
+                        
+                        <!-- Anzeige alter Bemerkungen -->
+                        <div id="old-remarks-display" style="display: none;"></div>
+                        
+                        <textarea id="zusatz-bemerkungen" rows="5" 
+                                  style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-family: inherit;"
+                                  placeholder="z.B. Hat an der Theater-AG teilgenommen..."></textarea>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">🏫 Versäumnisse</div>
+                        <div class="form-grid" style="grid-template-columns: repeat(2, 1fr);">
+                            <div class="form-group">
+                                <label>Fehltage gesamt</label>
+                                <input type="number" id="zusatz-tage" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>Fehlstunden gesamt</label>
+                                <input type="number" id="zusatz-stunden" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>davon unentschuldigt (Tage)</label>
+                                <input type="number" id="zusatz-tage-unentsch" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>davon unentschuldigt (Stunden)</label>
+                                <input type="number" id="zusatz-stunden-unentsch" min="0" value="0">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">📈 Versetzung</div>
+                        <div style="display: flex; gap: 2rem; align-items: center;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="zusatz-versetzt" value="1" checked>
+                                <span style="font-size: 1.1rem;">✅ Wird versetzt</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="zusatz-versetzt" value="0">
+                                <span style="font-size: 1.1rem;">❌ Wird nicht versetzt</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <button class="btn btn-primary" onclick="saveZusatzdaten()">💾 Zusatzdaten speichern</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Übersicht -->
+            <div id="tab-overview" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Notenübersicht</div>
+                    
+                    <div class="overview-switch">
+                        <button class="active" onclick="switchOverviewMode('einzeln')">Einzelner Schüler</button>
+                        <button onclick="switchOverviewMode('alle')">Alle Schüler (Tabelle)</button>
+                        <button onclick="switchOverviewMode('archiv')">📚 Noten-Archiv</button>
+                        <button onclick="switchOverviewMode('historie')">📋 Gesamt-Historie</button>
+                    </div>
+
+                    <div id="overview-einzeln">
+                        <div class="form-group" style="max-width: 400px; margin-bottom: 2rem;">
+                            <label>Schüler auswählen</label>
+                            <select id="overview-student-select" onchange="showOverview()" class="select-large">
+                                <option value="">-- Schüler wählen --</option>
+                            </select>
+                        </div>
+                        <div id="overview-content"></div>
+                    </div>
+
+                    <div id="overview-alle" style="display: none;">
+                        <p class="info-text" style="margin-bottom: 1rem;">
+                            💡 Klicken Sie auf eine Note, um sie manuell anzupassen (pädagogische Freiheit)
+                        </p>
+                        <div id="overview-table" class="overview-table"></div>
+                    </div>
+                    
+                    <div id="overview-archiv" style="display: none;">
+                        <div class="form-group" style="max-width: 400px; margin-bottom: 2rem;">
+                            <label>Schüler auswählen</label>
+                            <select id="archiv-student-select" onchange="showArchiv()" class="select-large">
+                                <option value="">-- Schüler wählen --</option>
+                            </select>
+                        </div>
+                        <div id="archiv-content"></div>
+                    </div>
+                    
+                    <div id="overview-historie" style="display: none;">
+                        <div class="form-group" style="max-width: 400px; margin-bottom: 2rem;">
+                            <label>Fach auswählen</label>
+                            <select id="historie-subject-select" onchange="showCompleteHistory()" class="select-large">
+                                <option value="">-- Alle Fächer --</option>
+                            </select>
+                        </div>
+                        <div id="historie-content"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Export -->
+            <div id="tab-export" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Zeugnisse erstellen</div>
+                    <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+                        💡 Füllen Sie die Felder aus und erstellen Sie dann die Zeugnisse als PDF.
+                    </p>
+                    
+                    <div id="schuldaten-info" style="background: var(--bg-secondary); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;"></div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label>Zeugnisart</label>
+                            <select id="export-typ">
+                                <option value="halbjahr">Halbjahresinformation</option>
+                                <option value="jahr">Jahreszeugnis</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label>Ausgabedatum (letzter Schultag)</label>
+                            <input type="date" id="export-datum" 
+                                   style="padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; width: 100%;">
+                            <small style="color: var(--text-light); display: block; margin-top: 0.5rem;">
+                                z.B. letzter Tag vor den Sommerferien
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-accent" onclick="exportAllCertificates()">📄 Alle Zeugnisse als PDF</button>
+                        <button class="btn btn-primary" onclick="exportSingleCertificate()">📄 Einzelnes Zeugnis</button>
+                        <button class="btn btn-secondary" onclick="exportOverviewList()">📊 Notenübersicht (Tabelle)</button>
+                    </div>
+                    
+                    <p style="color: var(--text-light); margin-top: 1rem; font-size: 0.9rem;">
+                        💡 <strong>Notenübersicht:</strong> Erstellt eine kompakte Tabelle (A4 Querformat) mit allen Schülern, Fächern und Noten (1. HJ + 2. HJ)
+                    </p>
+                </div>
+                
+                <div class="card" style="background: var(--bg); border-left: 4px solid var(--info);">
+                    <strong>📋 Hinweis zu Word-Templates:</strong><br>
+                    Das Template-Upload-System für Ihre eigenen Zeugnis-Vorlagen wird in Phase 3 hinzugefügt.
+                    Aktuell werden PDF-Zeugnisse mit den eingegebenen Daten erstellt.
+                </div>
+            </div>
+            
+            <!-- Tab: Verbalzeugnis (nur Klasse 1) -->
+            <div id="tab-verbal" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">📝 Verbalzeugnis (Klasse 1)</div>
+                    <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+                        💡 Bewerten Sie die Kompetenzen und das System erstellt automatisch ein Verbalzeugnis.
+                    </p>
+                    
+                    <div class="form-group" style="max-width: 400px; margin-bottom: 2rem;">
+                        <label>Schüler auswählen</label>
+                        <select id="verbal-student-select" onchange="loadVerbalAssessment()" class="select-large">
+                            <option value="">-- Schüler wählen --</option>
+                        </select>
+                    </div>
+                    
+                    <div id="verbal-content" style="display: none;">
+                        <!-- Buttons oben (vor den Kompetenzen) -->
+                        <div style="margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; padding: 1rem; background: #f0f8ff; border-radius: 8px; border: 2px solid #d0e8ff;">
+                            <button class="btn btn-primary" onclick="saveVerbalAssessment()">💾 Speichern</button>
+                            <button class="btn btn-accent" onclick="previewVerbalText()">👁️ Vorschau Zeugnis-Text</button>
+                            <button class="btn btn-secondary" onclick="exportVerbalPDF()">📄 Verbalzeugnis als PDF</button>
+                            <button class="btn btn-secondary" onclick="openBausteineModal()">⚙️ Textbausteine</button>
+                        </div>
+                        
+                        <div id="verbal-competencies"></div>
+                        
+                        <!-- Buttons unten (nach den Kompetenzen) -->
+                        <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="saveVerbalAssessment()">💾 Speichern</button>
+                            <button class="btn btn-accent" onclick="previewVerbalText()">👁️ Vorschau Zeugnis-Text</button>
+                            <button class="btn btn-secondary" onclick="exportVerbalPDF()">📄 Verbalzeugnis als PDF</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vorschau Modal -->
+<div id="verbal-preview-modal" class="modal" style="display: none;">
+                    <div class="modal-content" style="max-width: 800px;">
+                        <h2>Vorschau Verbalzeugnis</h2>
+                        
+                        <!-- Bearbeitbares Textfeld -->
+                        <div style="margin-bottom: 1rem;">
+                            <label style="font-weight: bold; display: block; margin-bottom: 0.5rem;">
+                                ✏️ Text bearbeiten (Änderungen werden ins PDF übernommen):
+                            </label>
+                            <textarea 
+                                id="verbal-edit-text" 
+                                style="width: 100%; min-height: 400px; padding: 1rem; border: 2px solid #ddd; border-radius: 8px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.8; resize: vertical;"
+                                placeholder="Der generierte Text erscheint hier..."
+                            ></textarea>
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem;">
+                            <button class="btn btn-secondary" onclick="closeVerbalPreview()">Schließen</button>
+                            <button class="btn btn-primary" onclick="resetVerbalText()">🔄 Zurücksetzen</button>
+                            <button class="btn btn-accent" onclick="exportVerbalPDF()">📄 Als PDF speichern</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bausteine-Editor Modal -->
+                <div id="bausteine-modal" class="modal" style="display: none;">
+                    <div class="modal-content" style="max-width: 900px; max-height: 85vh; overflow-y: auto;">
+                        <h2>⚙️ Textbausteine bearbeiten</h2>
+                        <p style="color: var(--text-light); font-size: 0.88rem; line-height: 1.5;">
+                            Pro Stufe ein Satz je Zeile. Es werden Platzhalter unterstützt, z. B.
+                            <code>{Name}</code>, <code>{Pron_subj_groß}</code> (Er/Sie),
+                            <code>{Pron_subj_klein}</code> (er/sie), <code>{Pron_pron_refl}</code> (sich),
+                            <code>{Pron_poss_akk_pl}</code> (seine/ihre), <code>{Pron_obj_dat}</code> (ihm/ihr).
+                            Leere Felder oder unveränderte Sätze nutzen automatisch die Standard-Vorgabe.
+                        </p>
+                        <div id="bausteine-container"></div>
+                        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem; position: sticky; bottom: 0; background: white; padding: 1rem 0;">
+                            <button class="btn btn-secondary" onclick="closeBausteineModal()">Schließen</button>
+                            <button class="btn btn-secondary" onclick="resetAllBausteine()">🔄 Alle auf Standard</button>
+                            <button class="btn btn-primary" onclick="saveBausteine()">💾 Bausteine speichern</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Admin - Benutzerverwaltung -->
+            <div id="tab-admin" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Benutzerverwaltung (nur für Administratoren)</div>
+                    <button class="btn btn-primary" onclick="showAddUserModal()">➕ Neuer Benutzer (Kollege anlegen)</button>
+                </div>
+                <div id="users-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-new-class" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Neue Klasse anlegen</div>
+            <div class="form-group">
+                <label>Klassenname</label>
+                <input type="text" id="new-class-name" placeholder="z.B. 4a">
+            </div>
+            <div class="form-group">
+                <label>Jahrgangsstufe</label>
+                <select id="new-class-jahrgangsstufe" class="select-large">
+                    <option value="1">Klasse 1</option>
+                    <option value="2" selected>Klasse 2</option>
+                    <option value="3">Klasse 3</option>
+                    <option value="4">Klasse 4</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Schuljahr</label>
+                <select id="new-class-schuljahr" class="select-large">
+                    <!-- Wird dynamisch gefüllt -->
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="createClass()">Anlegen</button>
+                <button class="btn btn-secondary" onclick="closeModal('modal-new-class')">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-add-student" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Schüler hinzufügen</div>
+            <div class="form-group">
+                <label>Vorname</label>
+                <input type="text" id="new-student-vorname">
+            </div>
+            <div class="form-group">
+                <label>Nachname</label>
+                <input type="text" id="new-student-nachname">
+            </div>
+            <div class="form-group">
+                <label>Geschlecht</label>
+                <select id="new-student-geschlecht" class="select-large">
+                    <option value="maedchen">Mädchen</option>
+                    <option value="junge">Junge</option>
+                    <option value="divers">Divers</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Religion / Ethik</label>
+                <select id="new-student-religion-ethik" class="select-large">
+                    <option value="keine_teilnahme">Keine Teilnahme</option>
+                    <option value="religion_kath">Religion (katholisch)</option>
+                    <option value="religion_ev">Religion (evangelisch)</option>
+                    <option value="ethik">Ethik</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="addStudent()">Hinzufügen</button>
+                <button class="btn btn-secondary" onclick="closeModal('modal-add-student')">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Schüler bearbeiten -->
+    <div id="modal-edit-student" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Schüler bearbeiten</div>
+            <div class="form-group">
+                <label>Vorname</label>
+                <input type="text" id="edit-student-vorname">
+            </div>
+            <div class="form-group">
+                <label>Nachname</label>
+                <input type="text" id="edit-student-nachname">
+            </div>
+            <div class="form-group">
+                <label>Geschlecht</label>
+                <select id="edit-student-geschlecht" class="select-large">
+                    <option value="maedchen">Mädchen</option>
+                    <option value="junge">Junge</option>
+                    <option value="divers">Divers</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Religion / Ethik</label>
+                <select id="edit-student-religion-ethik" class="select-large">
+                    <option value="keine_teilnahme">Keine Teilnahme</option>
+                    <option value="religion_kath">Religion (katholisch)</option>
+                    <option value="religion_ev">Religion (evangelisch)</option>
+                    <option value="ethik">Ethik</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveStudentEdit()">Speichern</button>
+                <button class="btn btn-secondary" onclick="closeModal('modal-edit-student')">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Schüler archivieren -->
+    <div id="modal-archive-student" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">📦 Schüler archivieren</div>
+            <p style="margin-bottom: 1rem;">Der Schüler wird aus Listen entfernt, aber alle Noten bleiben erhalten.</p>
+            <div class="form-group">
+                <label>Grund (optional)</label>
+                <select id="archive-reason" class="select-large">
+                    <option value="">-- Bitte wählen --</option>
+                    <option value="Klasse wiederholt">Klasse wiederholt</option>
+                    <option value="Schulwechsel">Schulwechsel</option>
+                    <option value="Umzug">Umzug</option>
+                    <option value="Sonstiges">Sonstiges</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" style="background: var(--warning); color: white;" onclick="confirmArchiveStudent()">📦 Archivieren</button>
+                <button class="btn btn-secondary" onclick="closeModal('modal-archive-student')">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-add-subject" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Fach hinzufügen</div>
+            <div class="form-group">
+                <label>Fachname</label>
+                <input type="text" id="new-subject-name" placeholder="z.B. Mathematik">
+            </div>
+            <div class="form-group">
+                <label>Schriftlich (%)</label>
+                <input type="number" id="new-subject-schriftlich" value="60" min="0" max="100">
+            </div>
+            <div class="form-group">
+                <label>Mündlich (%)</label>
+                <input type="number" id="new-subject-muendlich" value="40" min="0" max="100">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="addSubject()">Hinzufügen</button>
+                <button class="btn btn-secondary" onclick="closeModal('modal-add-subject')">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-add-user" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Neuen Benutzer anlegen (Kollege)</div>
+            <div class="form-group">
+                <label>Benutzername</label>
+                <input type="text" id="new-user-username" placeholder="z.B. mueller">
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="new-user-name" placeholder="z.B. Frau Müller">
+            </div>
+            <div class="form-group">
+                <label>Passwort</label>
+                <input type="password" id="new-user-password" placeholder="Mindestens 8 Zeichen">
+            </div>
+            <div class="form-group">
+                <label>E-Mail (optional)</label>
+                <input type="email" id="new-user-email" placeholder="mueller@schule.de">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="new-user-must-change" checked>
+                    Passwort bei erster Anmeldung ändern
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="createUser()">Benutzer anlegen</button>
+                <button class="btn btn-secondary" onclick="closeModal('modal-add-user')">Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-admin-panel" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">👥 Benutzerverwaltung</div>
+            <button class="btn btn-primary" style="margin-bottom: 1rem;" onclick="showAddUserModal()">➕ Neuer Benutzer</button>
+            <div id="users-list-admin"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-admin-panel')">Schließen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schuldaten (nur auf diesem Gerät gespeichert) -->
+    <div id="modal-schuldaten" class="modal">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="modal-header">🏫 Schuldaten</div>
+            <p class="backup-help">Diese Angaben stehen im Kopf jedes Zeugnisses. Sie werden nur auf diesem Gerät gespeichert (und in Sicherungen und Klassendateien mitgenommen) – nicht im öffentlichen Programm.</p>
+            <div class="form-group"><label class="form-label">Schulname *</label><input type="text" id="schuldaten-name" class="form-input" placeholder="z. B. Musterschule"></div>
+            <div class="form-group"><label class="form-label">Ort *</label><input type="text" id="schuldaten-ort" class="form-input" placeholder="z. B. Musterstadt"></div>
+            <div class="form-group"><label class="form-label">Zusatzzeile (optional)</label><input type="text" id="schuldaten-zusatz" class="form-input" placeholder="z. B. Grundschule des Kreises …"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-schuldaten')">Abbrechen</button>
+                <button class="btn btn-primary" onclick="saveSchulDaten()">Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datensicherung (Browser-Version) -->
+    <div id="modal-backup" class="modal">
+        <div class="modal-content" style="max-width: 760px; max-height: 88vh; overflow-y: auto;">
+            <div class="modal-header">💾 Datensicherung &amp; Übergabe</div>
+            <div id="backup-status" class="backup-status"></div>
+
+            <div class="backup-section">
+                <h3>Klasse sichern oder übergeben</h3>
+                <p class="backup-help">Erstellt eine verschlüsselte Datei mit allen Daten einer Klasse (Schüler, Noten, Archiv, Verbalzeugnis). Damit können Sie die Klasse auf ein anderes Gerät mitnehmen oder an eine Kollegin / einen Kollegen übergeben. Das Passwort teilen Sie bitte auf einem anderen Weg mit (z. B. mündlich).</p>
+                <div class="form-group"><label class="form-label">Klasse</label><select id="backup-class-select" class="form-input"></select></div>
+                <div class="backup-row">
+                    <div class="form-group"><label class="form-label">Passwort für die Datei</label><input type="password" id="backup-class-pw" class="form-input" autocomplete="new-password" placeholder="mind. 8 Zeichen"></div>
+                    <div class="form-group"><label class="form-label">Passwort wiederholen</label><input type="password" id="backup-class-pw2" class="form-input" autocomplete="new-password"></div>
+                </div>
+                <button class="btn btn-primary" onclick="backupExportClass()">🔒 Verschlüsselte Klassendatei erstellen</button>
+            </div>
+
+            <div class="backup-section">
+                <h3>Klasse übernehmen</h3>
+                <p class="backup-help">Fügt eine Klasse aus einer <em>.zeugnis</em>-Klassendatei zu Ihren Klassen hinzu. Vorhandene Klassen bleiben unverändert.</p>
+                <div class="backup-row">
+                    <div class="form-group"><label class="form-label">Datei</label><input type="file" id="import-class-file" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Passwort der Datei</label><input type="password" id="import-class-pw" class="form-input" autocomplete="off"></div>
+                </div>
+                <button class="btn btn-secondary" onclick="backupImportClass()">📥 Klasse übernehmen</button>
+            </div>
+
+            <div class="backup-section admin-only">
+                <h3>Komplette Sicherung (alle Benutzer und Klassen)</h3>
+                <p class="backup-help">Bitte regelmäßig sichern – z. B. auf einen USB-Stick oder einen von der Schule freigegebenen Speicherort. Die Datei ist verschlüsselt; ohne Passwort kann sie niemand öffnen, auch Sie nicht.</p>
+                <div class="backup-row">
+                    <div class="form-group"><label class="form-label">Passwort für die Sicherung</label><input type="password" id="backup-full-pw" class="form-input" autocomplete="new-password" placeholder="mind. 8 Zeichen"></div>
+                    <div class="form-group"><label class="form-label">Passwort wiederholen</label><input type="password" id="backup-full-pw2" class="form-input" autocomplete="new-password"></div>
+                </div>
+                <button class="btn btn-primary" onclick="backupExportFull()">🔒 Komplette Sicherung erstellen</button>
+            </div>
+
+            <div class="backup-section admin-only">
+                <h3>Sicherung einspielen</h3>
+                <p class="backup-help">Ersetzt <strong>alle</strong> Daten auf diesem Gerät durch die Sicherung. Hier können Sie auch <em>database.json</em> aus der bisherigen Desktop-Version (kein Passwort) oder deren <em>config.json</em> (eigene Textbausteine) übernehmen.</p>
+                <div class="backup-row">
+                    <div class="form-group"><label class="form-label">Datei</label><input type="file" id="restore-full-file" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Passwort der Sicherung</label><input type="password" id="restore-full-pw" class="form-input" autocomplete="off"></div>
+                </div>
+                <button class="btn btn-secondary" onclick="backupRestoreFull()">♻️ Sicherung einspielen</button>
+            </div>
+
+            <div class="backup-section admin-only backup-danger">
+                <h3>Alle Daten von diesem Gerät löschen</h3>
+                <p class="backup-help">Zum Beispiel vor der Weitergabe des Geräts oder nach Ablauf der Aufbewahrungsfrist. Kann nicht rückgängig gemacht werden.</p>
+                <button class="btn btn-danger" onclick="backupDeleteAll()">🗑️ Alle Daten löschen</button>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('modal-backup')">Schließen</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/bcrypt.min.js"></script>
+    <script src="browser-api.js"></script>
+    <script src="login.js"></script>
+    <script src="renderer.js"></script>
+    <script src="datensicherung.js"></script>
+    <script src="pwa.js"></script>
+</body>
+</html>
