@@ -503,12 +503,16 @@
     data = sanitize(data);
     if (data.class) data.class = fixIds(data.class) || {};
     COLLECTIONS.forEach(c => { if (Array.isArray(data[c])) data[c] = data[c].map(fixIds).filter(Boolean); });
-    const classId = newId();
+    // Ursprüngliche IDs behalten, solange sie auf diesem Gerät frei sind. Wichtig: Die Auswahl der
+    // Verbalzeugnis-Formulierungen hängt an der Schüler-ID – so bleibt der Text auf jedem Gerät gleich.
+    const idFree = (coll, id) => Number.isInteger(id) && id > 0 && !db[coll].some(x => x.id === id);
+    const pickId = (coll, id) => (idFree(coll, id) ? id : newId());
+    const classId = pickId('classes', data.class && data.class.id);
     const sMap = {}, subMap = {};
     const cls = Object.assign({}, data.class, { id: classId, user_id: userId, imported_at: nowIso() });
     db.classes.push(cls);
-    (data.students || []).forEach(s => { const id = newId(); sMap[s.id] = id; db.students.push(Object.assign({}, s, { id, class_id: classId })); });
-    (data.subjects || []).forEach(s => { const id = newId(); subMap[s.id] = id; db.subjects.push(Object.assign({}, s, { id, class_id: classId })); });
+    (data.students || []).forEach(s => { const id = pickId('students', s.id); sMap[s.id] = id; db.students.push(Object.assign({}, s, { id, class_id: classId })); });
+    (data.subjects || []).forEach(s => { const id = pickId('subjects', s.id); subMap[s.id] = id; db.subjects.push(Object.assign({}, s, { id, class_id: classId })); });
     (data.grades || []).forEach(g => {
       if (sMap[g.student_id] === undefined || subMap[g.subject_id] === undefined) return;
       db.grades.push(Object.assign({}, g, { id: Date.now() + Math.random(), student_id: sMap[g.student_id], subject_id: subMap[g.subject_id] }));
@@ -531,6 +535,7 @@
       if (sMap[v.student_id] === undefined) return;
       db.verbal_assessments.push(Object.assign({}, v, { id: newId(), student_id: sMap[v.student_id] }));
     });
+    computeLastId();
     return classId;
   }
 
@@ -588,9 +593,12 @@
 
     async getClasses(userId) {
       await ready;
-      return clone(where('classes', { user_id: userId }).map(cls => Object.assign({}, cls, {
-        student_count: where('students', { class_id: cls.id }).length
-      })));
+      // Anzahl ohne archivierte Schüler (die erscheinen auch nicht in der Schülerliste)
+      return clone(where('classes', { user_id: userId }).map(cls => {
+        const all = where('students', { class_id: cls.id });
+        const archived = all.filter(st => st.archived).length;
+        return Object.assign({}, cls, { student_count: all.length - archived, archived_count: archived });
+      }));
     },
 
     async createClass(userId, data) {

@@ -2190,7 +2190,9 @@ function drawDottedLine(pdf, x1, y1, x2, y2) {
 
 // Hilfsfunktion um Note für ein Fach zu holen
 function getSubjectGrade(student, subjectName) {
-    const subject = classData.subjects.find(s => s.name === subjectName);
+    // Im Zeugnis heißt das Fach „Einführung in eine Fremdsprache: Englisch", in der Fächerliste „Englisch"
+    const lookupName = /Fremdsprache:\s*Englisch/.test(subjectName) ? 'Englisch' : subjectName;
+    const subject = classData.subjects.find(s => s.name === lookupName);
     if (!subject) return '-';
     
     const studentGrades = classData.grades[student.id] || {};

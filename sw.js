@@ -1,6 +1,6 @@
 /* Zeugnis-Manager – Service Worker: hält die Programmdateien für die Offline-Nutzung bereit.
  * Es werden ausschließlich Programmdateien zwischengespeichert, keine Schülerdaten. */
-const VERSION = 'zeugnis-manager-2026-12-05-3'; // bei jeder neuen Version erhöhen
+const VERSION = 'zeugnis-manager-2026-12-05-4'; // bei jeder neuen Version erhöhen
 const FILES = [
   './',
   'index.html',
