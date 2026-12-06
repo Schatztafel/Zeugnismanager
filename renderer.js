@@ -594,7 +594,7 @@ function renderStudentSelect() {
         return;
     }
     
-    container.innerHTML = '<div class="student-list">' + activeStudents.map(s => `
+    container.innerHTML = '<div class="student-list student-pick-grid">' + activeStudents.map(s => `
         <div class="student-item ${currentStudent === s.id ? 'selected' : ''}" 
              onclick="selectStudentForGrades(${s.id})">
             <div><strong>${escapeHtml(s.vorname)} ${escapeHtml(s.nachname)}</strong></div>
@@ -616,6 +616,25 @@ async function loadGrades(studentId) {
     } catch (error) {
         console.error('Fehler beim Laden der Noten:', error);
     }
+}
+
+// Sprungleiste: Knöpfe, die direkt zu einem Fach bzw. Bereich scrollen
+function renderJumpBar(ziele) {
+    if (!ziele || ziele.length < 2) return '';
+    return '<nav class="jump-bar" aria-label="Direkt zu einem Fach springen"><span class="jump-label">Direkt zu:</span>' +
+        ziele.map(z => `<button type="button" class="jump-chip${z.oben ? ' jump-chip-top' : ''}" onclick="jumpToSection('${z.id}')">${escapeHtml(z.label)}</button>`).join('') +
+        '</nav>';
+}
+
+function jumpToSection(id) {
+    const ziel = document.getElementById(id);
+    if (!ziel) return;
+    const tab = ziel.closest('.tab-content') || ziel;
+    const leiste = tab.querySelector('.jump-bar');
+    const istOben = ziel.classList.contains('tab-content');
+    const abstand = istOben ? 16 : ((leiste ? leiste.offsetHeight : 0) + 16); // nicht unter der Leiste verschwinden
+    const top = ziel.getBoundingClientRect().top + window.scrollY - abstand;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 }
 
 function showGradesInput() {
@@ -676,7 +695,10 @@ async function renderGradesInputs() {
         }
     }
     
-    container.innerHTML = classData.subjects.map(subject => {
+    // Sprungleiste: direkt zu einem Fach springen
+    const sprungZiele = [{ id: 'tab-grades', label: '⬆ Schülerauswahl', oben: true }]
+        .concat(classData.subjects.map(s => ({ id: 'grades-fach-' + s.id, label: s.name })));
+    container.innerHTML = renderJumpBar(sprungZiele) + classData.subjects.map(subject => {
         const subjectGrades = studentGrades[subject.id] || { schriftlich: [], muendlich: [] };
         const history = gradeHistory[subject.id] || [];
         
@@ -736,7 +758,7 @@ async function renderGradesInputs() {
         if (noRatio) {
             // Direkte Noteneingabe OHNE schriftlich/mündlich
             return `
-                <div class="grades-section">
+                <div class="grades-section" id="grades-fach-${subject.id}">
                     <h3>${escapeHtml(subject.name)}</h3>
                     ${historyHTML}
                     <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem;">
@@ -763,7 +785,7 @@ async function renderGradesInputs() {
                                 </div>
                             `).join('')}
                             <button class="btn-icon btn-add" 
-                                    onclick="addGrade(${subject.id}, 'schriftlich')">+ Note</button>
+                                    onclick="addGrade(${subject.id}, 'schriftlich')" title="Note hinzufügen">+</button>
                         </div>
                     </div>
                     
@@ -778,7 +800,7 @@ async function renderGradesInputs() {
         
         // Normale Darstellung mit schriftlich/mündlich
         return `
-            <div class="grades-section">
+            <div class="grades-section" id="grades-fach-${subject.id}">
                 <h3>${escapeHtml(subject.name)}</h3>
                 ${historyHTML}
                 
@@ -4280,6 +4302,13 @@ function renderVerbalCompetencies() {
     const vorname = stud ? stud.vorname : 'Das Kind';
     const reMode = getReligionEthikMode(stud);
 
+    // Sprungleiste: direkt zu einem Bereich springen
+    const sichtbareBereiche = VERBAL_AREA_ORDER.filter(k => VERBAL_COMPETENCIES[k] &&
+        !(k === 'religion' && reMode !== 'religion') && !(k === 'ethik' && reMode !== 'ethik'));
+    container.insertAdjacentHTML('beforeend', renderJumpBar(
+        [{ id: 'tab-verbal', label: '⬆ Nach oben', oben: true }]
+            .concat(sichtbareBereiche.map(k => ({ id: 'verbal-bereich-' + k, label: VERBAL_COMPETENCIES[k].title })))));
+
     VERBAL_AREA_ORDER.forEach(areaKey => {
         const area = VERBAL_COMPETENCIES[areaKey];
         if (!area) return;
@@ -4287,6 +4316,7 @@ function renderVerbalCompetencies() {
         if (areaKey === 'ethik' && reMode !== 'ethik') return;
 
         const areaCard = document.createElement('div');
+        areaCard.id = 'verbal-bereich-' + areaKey;
         areaCard.className = 'card';
         areaCard.style.marginBottom = '1.5rem';
 
@@ -4818,7 +4848,9 @@ async function exportVerbalPDF() {
         firstPageLines.push(textLines[i]);
         y += lineHeight;
     }
-    
+    // Rest des Textes für Seite 2 (dort andere Schriftgröße und Breite, daher neu umbrechen)
+    const restText = needsSecondPage ? verbalRestText(pdf, text, maxWidth, firstPageLines.length, secondPageLines) : '';
+
     // Erste Seite: Text
     y = 84;
     firstPageLines.forEach(line => {
@@ -4829,23 +4861,102 @@ async function exportVerbalPDF() {
     // === FOOTER AUF ERSTER SEITE (immer unten) ===
     addVerbalFooter(pdf, student, 230);
     
-    // === ZWEITE SEITE (falls nötig) ===
-    if (needsSecondPage && secondPageLines.length > 0) {
-        pdf.addPage();
-        y = 20;
-        secondPageLines.forEach(line => {
-            pdf.text(line, 15, y);
-            y += lineHeight;
-            if (y > 280) return; // Seitenende erreicht
-        });
+    // === ZWEITE SEITE (falls nötig) – aufgebaut nach der Word-Vorlage „Seite 2" der Schule ===
+    if (needsSecondPage && restText.trim()) {
+        addVerbalContinuationPages(pdf, restText);
     }
-    
+
     // === PDF SPEICHERN ===
     const filename = `Verbalzeugnis_${student.vorname}_${student.nachname}.pdf`;
     pdf.save(filename);
     
     showToast('PDF erstellt! ✅');
     closeVerbalPreview();
+}
+
+// Rest des Verbalzeugnis-Textes ab Zeile startLine als Absätze zurückgeben
+// (die auf Seite 1 umbrochenen Zeilen eines Absatzes werden wieder zusammengefügt).
+function verbalRestText(pdf, text, maxWidth, startLine, fallbackLines) {
+    const paras = String(text).split(/\r?\n/);
+    const owners = [];
+    paras.forEach((p, pi) => {
+        const ls = pdf.splitTextToSize(p, maxWidth);
+        (ls.length ? ls : ['']).forEach((line, li) => owners.push({ pi, li, line }));
+    });
+    const all = pdf.splitTextToSize(text, maxWidth);
+    const gleich = owners.length === all.length && owners.every((o, i) => o.line === all[i]);
+    if (!gleich || !owners[startLine]) return fallbackLines.join('\n'); // Sicherheitsnetz
+    const { pi, li } = owners[startLine];
+    const ersterRest = pdf.splitTextToSize(paras[pi], maxWidth).slice(li).join(' ');
+    return [ersterRest, ...paras.slice(pi + 1)].join('\n').replace(/^(\s*\n)+/, '');
+}
+
+// Folgeseite(n) des Verbalzeugnisses nach der Word-Vorlage „Seite 2":
+// Schulkopf (22/20/12 pt, Doppellinie), „Allgemeine Beurteilung  (Fortsetzung):" (13 pt fett),
+// Text im Rahmen ab 55,1 mm, Breite 180,5 mm, 10,5 pt, Blocksatz.
+function addVerbalContinuationPages(pdf, restText) {
+    const PT = 25.4 / 72;                 // 1 pt in mm
+    const X = 14.82, BREITE = 180.06;     // Rahmen: x = 840 twip, Breite 10232 twip, rechter Einzug 25 twip
+    const ERSTE_GRUNDLINIE = 58.48;       // Rahmenoberkante 55,12 mm + Oberlänge
+    const UNTERGRENZE = 267.3;            // Rahmenunterkante 268,1 mm
+    const SCHRIFT = 10.5;
+    const ZEILE = SCHRIFT * 1.15 * PT;    // einfacher Zeilenabstand (Arial)
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(SCHRIFT);
+    const zeilen = [];                    // null = Leerzeile zwischen Absätzen
+    restText.split(/\r?\n/).forEach(absatz => {
+        if (!absatz.trim()) { zeilen.push(null); return; }
+        const ls = pdf.splitTextToSize(absatz, BREITE);
+        ls.forEach((t, i) => zeilen.push({ t, blocksatz: i < ls.length - 1 }));
+    });
+    while (zeilen.length && zeilen[zeilen.length - 1] === null) zeilen.pop();
+
+    let i = 0;
+    while (i < zeilen.length) {
+        pdf.addPage();
+        drawVerbalFolgeseitenKopf(pdf);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(SCHRIFT);
+        while (i < zeilen.length && zeilen[i] === null) i++; // keine Leerzeile oben auf der Seite
+        let y = ERSTE_GRUNDLINIE;
+        while (i < zeilen.length && y <= UNTERGRENZE) {
+            const z = zeilen[i];
+            if (z) drawBlocksatzZeile(pdf, z.t, X, y, BREITE, z.blocksatz);
+            y += ZEILE;
+            i++;
+        }
+    }
+}
+
+function drawVerbalFolgeseitenKopf(pdf) {
+    const PT = 25.4 / 72;
+    pdf.setTextColor(0, 0, 0);
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(22);
+    pdf.text(schulDaten.schulname || '', 105, 14.53, { align: 'center' });
+    pdf.setFontSize(20);
+    pdf.text(schulDaten.ort || '', 105, 23.87, { align: 'center' });
+    pdf.setFontSize(12);
+    if (schulDaten.zusatz) pdf.text(schulDaten.zusatz, 105, 32.83, { align: 'center' });
+    // Doppellinie unter dem Kopf (zwei Linien à 0,5 pt)
+    pdf.setLineWidth(0.5 * PT);
+    pdf.line(15, 36.60, 195, 36.60);
+    pdf.line(15, 36.94, 195, 36.94);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(13);
+    pdf.text('Allgemeine Beurteilung  (Fortsetzung):', 15.05, 49.50);
+}
+
+// Eine Zeile im Blocksatz ausgeben (letzte Zeile eines Absatzes linksbündig)
+function drawBlocksatzZeile(pdf, zeile, x, y, breite, blocksatz) {
+    const woerter = zeile.split(' ').filter(w => w !== '');
+    if (!blocksatz || woerter.length < 2) { pdf.text(zeile, x, y); return; }
+    const wortBreite = woerter.reduce((s, w) => s + pdf.getTextWidth(w), 0);
+    const abstand = (breite - wortBreite) / (woerter.length - 1);
+    let cx = x;
+    woerter.forEach(w => { pdf.text(w, cx, y); cx += pdf.getTextWidth(w) + abstand; });
 }
 
 // Hilfsfunktion für Verbalzeugnis-Footer

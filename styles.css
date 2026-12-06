@@ -743,3 +743,20 @@ input[type="radio"], input[type="checkbox"] { width: auto; padding: 0; margin-ri
     .app-header { flex-wrap: wrap; gap: 0.75rem; padding: 1rem 1.25rem; }
     .header-right { flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
 }
+
+/* Reiter der Klasse: größer und besser lesbar */
+.tabs .tab { font-size: 1.1rem; padding: 0.95rem 1.25rem; }
+/* Noten: Schülerauswahl in drei Spalten, damit die Liste bei vielen Kindern kurz bleibt */
+.student-list.student-pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.student-pick-grid .student-item { padding: 0.8rem 1.1rem; }
+.student-pick-grid .student-item:hover { transform: none; }
+@media (max-width: 900px) { .student-list.student-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .student-list.student-pick-grid { grid-template-columns: 1fr; } }
+/* Sprungleiste zu Fächern/Bereichen – bleibt beim Scrollen oben sichtbar */
+.jump-bar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.6rem 0.75rem; margin: 0 0 1.25rem; background: #fff; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.jump-label { font-weight: 600; color: var(--text-light); font-size: 0.9rem; margin-right: 0.25rem; }
+.jump-chip { border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px; padding: 0.35rem 0.85rem; font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.jump-chip:hover { border-color: var(--primary); color: var(--primary); }
+.jump-chip-top { background: var(--primary-light); }
+@media (pointer: coarse) { .jump-chip { min-height: 40px; } }
+@media (max-width: 700px) { .jump-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; } .jump-chip, .jump-label { flex: 0 0 auto; white-space: nowrap; } }
