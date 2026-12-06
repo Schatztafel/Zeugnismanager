@@ -3825,6 +3825,16 @@ const VERBAL_COMPETENCIES = {
           0: { varianten: ["{Pron_subj_groß} wird ermutigt, {Pron_pron_refl} aktiv am Religionsunterricht zu beteiligen.", "An die Teilnahme am Religionsunterricht wird {Pron_subj_klein} weiter herangeführt.", "Im Religionsunterricht wird {Pron_subj_klein} ermutigt, {Pron_pron_refl} einzubringen."] }
         }
       },
+      religion_neugier: {
+        label: "Neugier und Fragen",
+        tendenz: "positiv",
+        levels: {
+          3: { varianten: ["{Pron_subj_groß} folgt den Inhalten des Religionsunterrichts mit großer Neugier und stellt interessierte Fragen.", "Neugierig und wissbegierig verfolgt {Pron_subj_klein} die Themen des Religionsunterrichts und bringt eigene Fragen ein.", "Den Geschichten und Themen des Religionsunterrichts begegnet {Pron_subj_klein} mit großer Neugier und stellt dazu durchdachte Fragen."] },
+          2: { varianten: ["{Pron_subj_groß} folgt den Inhalten des Religionsunterrichts interessiert und stellt Fragen.", "Mit Neugier verfolgt {Pron_subj_klein} die Themen des Religionsunterrichts und stellt dazu Fragen.", "Den Inhalten des Religionsunterrichts folgt {Pron_subj_klein} aufmerksam und bringt eigene Fragen ein."] },
+          1: { varianten: ["{Pron_subj_groß} zeigt zunehmend Neugier auf die Inhalte des Religionsunterrichts.", "Bei ansprechenden Themen stellt {Pron_subj_klein} gelegentlich Fragen.", "Den Inhalten des Religionsunterrichts folgt {Pron_subj_klein} zunehmend interessiert und stellt erste eigene Fragen."] },
+          0: { varianten: ["{Pron_subj_groß} wird ermutigt, Fragen zu den Inhalten des Religionsunterrichts zu stellen.", "Im Religionsunterricht wird {Pron_subj_klein} ermutigt, neugierig nachzufragen.", "Das Interesse an den Inhalten des Religionsunterrichts wird bei {Pron_obj_dat} weiter geweckt."] }
+        }
+      },
       religion_gespraeche: {
         label: "Gespräche und Reflexion",
         tendenz: "neutral",
@@ -4008,26 +4018,48 @@ function applyUebergang(satz, wort) {
   return wort + ' ' + m[2] + ' ' + pron + ' ' + m[3];
 }
 
-// Eroeffnungssatz: bevorzugt eine Variante mit {Name}-Einstieg.
+// Eröffnungssatz eines Absatzes: enthält immer den Namen des Kindes –
+// mal am Satzanfang („Nele bewegt sich …“), mal nach einer Umstellung
+// („Im Zahlenraum bis 20 bewegt sich Nele …“).
+// Platzhalter, an deren Stelle der Name grammatisch passt (Subjekt oder Objekt):
+const NAME_ERSETZBAR = ['Pron_subj_groß', 'Pron_subj_gross', 'Pron_subj_klein', 'Pron_obj_dat', 'Pron_obj_akk'];
+
+function ersterPlatzhalter(satz) {
+  const m = satz.match(/\{(Name|Pron_[A-Za-zß_]+)\}/);
+  return m ? m[1] : null;
+}
+
+// Passt der Name in diesen Satz? (erster Platzhalter ist {Name}, Subjekt oder Objekt –
+// nicht bei Sätzen, die mit einem Possessivpronomen beginnen wie „Ihre Beiträge …“)
+function nameEinsetzbar(satz) {
+  const p = ersterPlatzhalter(satz);
+  return p === 'Name' || NAME_ERSETZBAR.indexOf(p) !== -1;
+}
+
+// Ersetzt den ersten passenden Platzhalter durch {Name}.
+// „bewegt {Pron_subj_klein} {Pron_pron_refl}“ wird zu „bewegt sich {Name}“ (natürliche Wortstellung).
+function nameEinsetzen(satz) {
+  const p = ersterPlatzhalter(satz);
+  if (!p || p === 'Name') return satz;
+  if (p === 'Pron_subj_klein') {
+    const i = satz.indexOf('{Pron_subj_klein}');
+    if (satz.indexOf('{Pron_subj_klein} {Pron_pron_refl}') === i) {
+      return satz.replace('{Pron_subj_klein} {Pron_pron_refl}', '{Pron_pron_refl} {Name}');
+    }
+  }
+  return satz.replace('{' + p + '}', '{Name}');
+}
+
 function buildOpenerSatz(areaKey, compKey, varianten, level, studentId, fullKey, geschlecht, name) {
-  // Pool: kuratierte Namens-Eroeffnungen (doppelt gewichtet) + ALLE Varianten der Stufe.
-  // Namensfaehige Varianten ({Name} oder mit Subjektpronomen beginnend) zusaetzlich gewichten,
-  // damit der Bereich meist mit dem Namen oeffnet, laengere Varianten aber auch vorkommen.
+  // Pool: kuratierte Namens-Eröffnungen + alle Varianten der Stufe, in die der Name passt.
+  // Ohne Doppelgewichtung, damit umgestellte Sätze öfter vorkommen.
   let pool = [];
   const a = EROEFFNUNG_VARIANTEN[areaKey];
   const curated = a && a[compKey] && a[compKey][level];
-  if (curated && curated.length) { pool = pool.concat(curated); pool = pool.concat(curated); }
-  varianten.forEach(function(v) {
-    pool.push(v);
-    if (v.indexOf('{Name}') !== -1 || v.indexOf('{Pron_subj_groß}') === 0 || v.indexOf('{Pron_subj_gross}') === 0) {
-      pool.push(v);
-    }
-  });
-  if (pool.length === 0) pool = varianten.slice();
-  let roh = chooseVariante(pool, studentId, fullKey + '_' + level + '_open');
-  if (roh.indexOf('{Pron_subj_groß}') === 0 || roh.indexOf('{Pron_subj_gross}') === 0) {
-    roh = roh.replace('{Pron_subj_groß}', '{Name}').replace('{Pron_subj_gross}', '{Name}');
-  }
+  if (curated && curated.length) pool = pool.concat(curated);
+  pool = pool.concat(varianten.filter(nameEinsetzbar));
+  if (pool.length === 0) pool = varianten.slice(); // kein Satz mit Platz für den Namen
+  const roh = nameEinsetzen(chooseVariante(pool, studentId, fullKey + '_' + level + '_open'));
   return capFirst(applyPronouns(roh, geschlecht, name));
 }
 
