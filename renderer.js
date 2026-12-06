@@ -3870,6 +3870,16 @@ const VERBAL_COMPETENCIES = {
           0: { varianten: ["{Pron_subj_groß} wird ermutigt, {Pron_pron_refl} aktiv am Ethikunterricht zu beteiligen.", "An die Teilnahme am Ethikunterricht wird {Pron_subj_klein} weiter herangeführt.", "Im Ethikunterricht wird {Pron_subj_klein} ermutigt, {Pron_pron_refl} einzubringen."] }
         }
       },
+      ethik_neugier: {
+        label: "Neugier und Fragen",
+        tendenz: "positiv",
+        levels: {
+          3: { varianten: ["{Pron_subj_groß} folgt den Inhalten des Ethikunterrichts mit großer Neugier und stellt interessierte Fragen.", "Neugierig und wissbegierig verfolgt {Pron_subj_klein} die Themen des Ethikunterrichts und bringt eigene Fragen ein.", "Den Geschichten und Fragestellungen des Ethikunterrichts begegnet {Pron_subj_klein} mit großer Neugier und stellt dazu durchdachte Fragen."] },
+          2: { varianten: ["{Pron_subj_groß} folgt den Inhalten des Ethikunterrichts interessiert und stellt Fragen.", "Mit Neugier verfolgt {Pron_subj_klein} die Themen des Ethikunterrichts und stellt dazu Fragen.", "Den Inhalten des Ethikunterrichts folgt {Pron_subj_klein} aufmerksam und bringt eigene Fragen ein."] },
+          1: { varianten: ["{Pron_subj_groß} zeigt zunehmend Neugier auf die Inhalte des Ethikunterrichts.", "Bei ansprechenden Themen stellt {Pron_subj_klein} gelegentlich Fragen.", "Den Inhalten des Ethikunterrichts folgt {Pron_subj_klein} zunehmend interessiert und stellt erste eigene Fragen."] },
+          0: { varianten: ["{Pron_subj_groß} wird ermutigt, Fragen zu den Inhalten des Ethikunterrichts zu stellen.", "Im Ethikunterricht wird {Pron_subj_klein} ermutigt, neugierig nachzufragen.", "Das Interesse an den Inhalten des Ethikunterrichts wird bei {Pron_obj_dat} weiter geweckt."] }
+        }
+      },
       ethik_gespraeche: {
         label: "Gespräche und Reflexion",
         tendenz: "neutral",
